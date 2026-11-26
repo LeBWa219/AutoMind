@@ -1,44 +1,27 @@
-/** API AI Logistics Copilot (ТЗ 6.6). */
+/** Запросы к бэкенду: помощник планирования (AssistantService). */
+import { apiClient } from './client'
 
-export interface ChatMessage {
-  id: number
-  orderId: number | null
-  message: string
-  response: string
-  createdAt: string
+export interface AssistantContext {
+  drivers: number
+  vehicles: number
+  vehiclesInTransit: number
+  vehiclesAvailable: number
+  ordersToday: number
+  unassignedOrders: number
 }
 
-export interface Recommendation {
-  driverId: number
-  reason: string
+export interface AssistantMessage {
+  role: 'user' | 'assistant'
+  content: string
 }
 
 export interface AssistantResponse {
-  answer: string
-  recommendation: Recommendation | null
-}
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: init?.body ? { 'Content-Type': 'application/json; charset=utf-8' } : undefined,
-    ...init,
-  })
-  if (res.status === 401) throw new Error('Требуется авторизация')
-  const body = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(body?.message ?? `Ошибка запроса (${res.status})`)
-  return body as T
+  reply: string
+  suggestions?: string[]
 }
 
 export const assistantApi = {
-  chat: (message: string, orderId: number | null) =>
-    request<AssistantResponse>('/api/assistant/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message, orderId }),
-    }),
-  history: (orderId: number | null) =>
-    request<ChatMessage[]>(`/api/assistant/history${orderId ? `?orderId=${orderId}` : ''}`),
-  clearHistory: (orderId: number | null) =>
-    request<{ success: boolean }>(`/api/assistant/history${orderId ? `?orderId=${orderId}` : ''}`, {
-      method: 'DELETE',
-    }),
+  async sendMessage(message: string, context?: AssistantContext): Promise<AssistantResponse> {
+    return apiClient.post('/api/assistant/message', { message, context })
+  },
 }
