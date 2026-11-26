@@ -4,14 +4,25 @@ import { assistantApi } from '../api/assistant'
 import type { ChatMessage } from '../api/assistant'
 import { ordersApi, CARGO_TYPES, ORDER_STATUSES, STATUS_CHIP, fmtMoney, type Analysis, type Order } from '../api/orders'
 
-const SUGGESTIONS = [
+/** Шаблонные вопросы ассистента: раскрываются выпадающим списком.
+ *  Формулировки подобраны под интенты backend-шаблонизатора: каждый вопрос
+ *  гарантированно получает содержательный ответ по данным заказа (ТЗ 6.5). */
+const TEMPLATE_QUESTIONS = [
   'Кого лучше отправить на перевозку?',
   'Почему перевозка этим водителем дороже?',
   'Какой у водителей риск ДТП и штрафов?',
-  'Из чего состоит себестоимость?',
+  'Из чего состоит себестоимость рейса?',
+  'Какие составляющие затрат самые большие?',
+  'Какая рентабельность и прибыль у рейса?',
+  'Как тип груза влияет на выбор транспорта?',
+  'Чем объясняется разница в стоимости между водителями?',
+  'Насколько надёжны кандидаты на этот рейс?',
+  'Какие нарушения и штрафы у кандидатов?',
+  'Кого выбрать для хрупкого груза?',
+  'Что ты умеешь?',
 ]
 
-/** Интерфейс AI Logistics Copilot (ТЗ 6.2): история, ввод, индикатор обработки, контекст заказа. */
+/** Интерфейс ассистента (ТЗ 6.2): история, ввод, индикатор обработки, контекст заказа. */
 export function CopilotPage({
   initialOrderId,
   onOpenResults,
@@ -84,9 +95,9 @@ export function CopilotPage({
       <section className="flex min-w-0 flex-1 flex-col border-b border-automind-gray/20 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between border-b border-automind-dark/10 bg-automind-accent/25 px-5 py-3.5">
           <div>
-            <h1 className="text-[16px] font-semibold">AI Logistics Copilot</h1>
+            <h1 className="text-[16px] font-semibold">Ассистент</h1>
             <p className="text-[11px] text-automind-gray">
-              Объясняет расчёты на основе данных заказа · заглушка LLM (ТЗ 6.5)
+              Объясняет расчёты на основе данных заказа · отвечает по шаблонам backend (ТЗ 6.5)
             </p>
           </div>
           <button
@@ -115,12 +126,6 @@ export function CopilotPage({
           </div>
         )}
         <div className="flex-1 overflow-y-auto bg-automind-bg px-4 py-4 sm:px-5">
-          {messages.length === 0 && !busy && (
-            <div className="mx-auto max-w-[560px] rounded-xl border border-automind-gray/20 bg-white p-4 text-[13px] leading-relaxed text-automind-gray">
-              Здравствуйте! Я — AI Logistics Copilot. Выберите заказ справа и спросите о расчёте,
-              сравнении водителей или рисках. Все цифры беру из системы; если данных не хватает — скажу прямо.
-            </div>
-          )}
           <div className="mx-auto flex max-w-[760px] flex-col gap-3">
             {messages.map((m) => (
               <div key={m.id} className="flex flex-col gap-2">
@@ -144,18 +149,30 @@ export function CopilotPage({
 
         <div className="border-t border-automind-gray/20 bg-white px-5 py-3">
           <div className="mx-auto max-w-[760px]">
-            <div className="mb-2.5 flex flex-wrap gap-2">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => send(s)}
-                  disabled={busy}
-                  className="rounded-full border border-automind-warn/50 px-3 py-1.5 text-[11px] text-automind-dark hover:bg-automind-warn/10 disabled:opacity-40"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+            <label className="mb-2.5 block">
+              <span className="mb-1 block text-[11px] font-medium text-automind-gray">
+                Шаблонные вопросы ({TEMPLATE_QUESTIONS.length})
+              </span>
+              <select
+                value=""
+                disabled={busy}
+                onChange={(e) => {
+                  const question = e.target.value
+                  if (question) void send(question)
+                  e.target.value = ''
+                }}
+                className="h-10 w-full rounded-lg border border-automind-warn/50 bg-white px-3 text-[12px] outline-none focus:border-automind-dark disabled:opacity-40"
+              >
+                <option value="" disabled>
+                  Выберите вопрос из списка
+                </option>
+                {TEMPLATE_QUESTIONS.map((q) => (
+                  <option key={q} value={q}>
+                    {q}
+                  </option>
+                ))}
+              </select>
+            </label>
             {error && <p className="mb-2 text-[12px] text-automind-red">{error}</p>}
             <form
               onSubmit={(e: FormEvent) => {
