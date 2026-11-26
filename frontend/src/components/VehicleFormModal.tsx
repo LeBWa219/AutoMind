@@ -172,7 +172,7 @@ export function VehicleFormModal({
             onChange={set('status')}
             options={VEHICLE_STATUSES as Record<string, string>}
           />
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Select
               label="Закрепить водителя"
               value={form.driverId}
@@ -180,8 +180,8 @@ export function VehicleFormModal({
               options={{ '': '— не выбран —', ...Object.fromEntries(drivers.map((d) => [d.id, d.fullName])) }}
             />
           </div>
-          {error && <p className="col-span-2 text-[13px] text-automind-red">{error}</p>}
-          <div className="col-span-2 mt-1 flex items-center justify-end gap-2.5">
+          {error && <p className="sm:col-span-2 text-[13px] text-automind-red">{error}</p>}
+          <div className="sm:col-span-2 mt-1 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}

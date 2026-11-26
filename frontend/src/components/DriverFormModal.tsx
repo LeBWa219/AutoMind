@@ -203,8 +203,8 @@ export function DriverFormModal({
             onChange={set('status')}
             options={DRIVER_STATUSES as Record<string, string>}
           />
-          {error && <p className="col-span-2 text-[13px] text-automind-red">{error}</p>}
-          <div className="col-span-2 mt-1 flex items-center justify-end gap-2.5">
+          {error && <p className="sm:col-span-2 text-[13px] text-automind-red">{error}</p>}
+          <div className="sm:col-span-2 mt-1 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
